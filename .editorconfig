@@ -1,0 +1,6 @@
+root = true
+
+[*.cs]
+# CA1716 reports Optional<T> because Optional is a Visual Basic keyword. A C# source generator has no Visual Basic
+# consumers, and the name matches Microsoft.CodeAnalysis.Optional<T>. The rule still checks every other kind of symbol.
+dotnet_code_quality.CA1716.analyzed_symbol_kinds = Namespace, Method, Property, Event, Parameter

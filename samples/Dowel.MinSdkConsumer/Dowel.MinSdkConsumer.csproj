@@ -1,0 +1,18 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <TargetFramework>net8.0</TargetFramework>
+    <OutputType>Exe</OutputType>
+    <IsPackable>false</IsPackable>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <PackageReference Include="Dowel" />
+    <PackageReference Include="Microsoft.EntityFrameworkCore.Sqlite" />
+  </ItemGroup>
+
+  <Target Name="RequireDowelVersion" BeforeTargets="Restore;_GenerateRestoreGraph;CollectPackageReferences" Condition="'$(DowelVersion)' == ''">
+    <Error Text="Pass the packed Dowel version: -p:DowelVersion=&lt;version&gt;." />
+  </Target>
+
+</Project>

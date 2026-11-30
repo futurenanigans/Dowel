@@ -1,0 +1,111 @@
+#nullable enable
+Dowel.AlternateKeyAttribute
+Dowel.AlternateKeyAttribute.AlternateKeyAttribute(string! property) -> void
+Dowel.AlternateKeyAttribute.Property.get -> string!
+Dowel.GeneratedRepositoryAttribute
+Dowel.GeneratedRepositoryAttribute.Entity.get -> System.Type!
+Dowel.GeneratedRepositoryAttribute.GeneratedRepositoryAttribute(System.Type! entity) -> void
+Dowel.GeneratedRepositoryAttribute.Key.get -> string?
+Dowel.GeneratedRepositoryAttribute.Key.set -> void
+Dowel.GeneratedRepositoryAttribute.Version.get -> string?
+Dowel.GeneratedRepositoryAttribute.Version.set -> void
+Dowel.GenerateFilterAttribute
+Dowel.GenerateFilterAttribute.Filter.get -> System.Type!
+Dowel.GenerateFilterAttribute.GenerateFilterAttribute(System.Type! filter) -> void
+Dowel.IAdd<TContract, TValues>
+Dowel.IAdd<TContract, TValues>.AddAsync(TValues values, System.Threading.CancellationToken cancellationToken) -> System.Threading.Tasks.Task<TContract>!
+Dowel.ICountFiltered<TContract, TFilter>
+Dowel.ICountFiltered<TContract, TFilter>.CountAsync(TFilter filter, System.Threading.CancellationToken cancellationToken) -> System.Threading.Tasks.Task<int>!
+Dowel.IDeleteByAlternateKey<TContract, TKey>
+Dowel.IDeleteByAlternateKey<TContract, TKey>.DeleteAsync(TKey key, System.Threading.CancellationToken cancellationToken) -> System.Threading.Tasks.Task<bool>!
+Dowel.IDeleteById<TContract, TKey>
+Dowel.IDeleteById<TContract, TKey>.DeleteAsync(TKey id, System.Threading.CancellationToken cancellationToken) -> System.Threading.Tasks.Task<bool>!
+Dowel.IExistsById<TContract, TKey>
+Dowel.IExistsById<TContract, TKey>.ExistsAsync(TKey id, System.Threading.CancellationToken cancellationToken) -> System.Threading.Tasks.Task<bool>!
+Dowel.IGetById<TContract, TKey>
+Dowel.IGetById<TContract, TKey>.GetAsync(TKey id, System.Threading.CancellationToken cancellationToken) -> System.Threading.Tasks.Task<TContract?>!
+Dowel.IGetFilteredPage<TContract, TFilter>
+Dowel.IGetFilteredPage<TContract, TFilter>.ListAsync(TFilter filter, System.Threading.CancellationToken cancellationToken) -> System.Threading.Tasks.Task<Dowel.PagedResult<TContract>!>!
+Dowel.IGetPage<TContract>
+Dowel.IGetPage<TContract>.ListAsync(int page, int pageSize, System.Threading.CancellationToken cancellationToken) -> System.Threading.Tasks.Task<Dowel.PagedResult<TContract>!>!
+Dowel.IPagedRequest
+Dowel.IPagedRequest.Page.get -> int
+Dowel.IPagedRequest.PageSize.get -> int
+Dowel.IUpdateById<TContract, TKey, TValues, TVersion>
+Dowel.IUpdateById<TContract, TKey, TValues, TVersion>.UpdateAsync(TKey id, TValues values, TVersion expectedVersion, System.Threading.CancellationToken cancellationToken) -> System.Threading.Tasks.Task<bool>!
+Dowel.IUpsertByAlternateKey<TContract, TKey, TValues>
+Dowel.IUpsertByAlternateKey<TContract, TKey, TValues>.UpsertAsync(TKey key, TValues values, System.Threading.CancellationToken cancellationToken) -> System.Threading.Tasks.Task!
+Dowel.IWriteAction
+Dowel.MapColumnAttribute
+Dowel.MapColumnAttribute.Column.get -> string!
+Dowel.MapColumnAttribute.ContractMember.get -> string!
+Dowel.MapColumnAttribute.MapColumnAttribute(string! contractMember, string! column) -> void
+Dowel.NotWrittenAttribute
+Dowel.NotWrittenAttribute.NotWrittenAttribute(params string![]! properties) -> void
+Dowel.NotWrittenAttribute.Properties.get -> System.Collections.Generic.IReadOnlyList<string!>!
+Dowel.Optional<T>
+Dowel.Optional<T>.Equals(Dowel.Optional<T> other) -> bool
+Dowel.Optional<T>.HasValue.get -> bool
+Dowel.Optional<T>.Optional() -> void
+Dowel.Optional<T>.Optional(T value) -> void
+Dowel.Optional<T>.Value.get -> T
+Dowel.PagedResult<T>
+Dowel.PagedResult<T>.<Clone>$() -> Dowel.PagedResult<T>!
+Dowel.PagedResult<T>.Deconstruct(out System.Collections.Generic.IReadOnlyList<T>! Items, out int Page, out int PageSize, out int TotalCount) -> void
+Dowel.PagedResult<T>.Equals(Dowel.PagedResult<T>? other) -> bool
+Dowel.PagedResult<T>.FirstItem.get -> int
+Dowel.PagedResult<T>.HasNextPage.get -> bool
+Dowel.PagedResult<T>.HasPreviousPage.get -> bool
+Dowel.PagedResult<T>.Items.get -> System.Collections.Generic.IReadOnlyList<T>!
+Dowel.PagedResult<T>.Items.init -> void
+Dowel.PagedResult<T>.LastItem.get -> int
+Dowel.PagedResult<T>.Page.get -> int
+Dowel.PagedResult<T>.Page.init -> void
+Dowel.PagedResult<T>.PagedResult(System.Collections.Generic.IReadOnlyList<T>! Items, int Page, int PageSize, int TotalCount) -> void
+Dowel.PagedResult<T>.PageSize.get -> int
+Dowel.PagedResult<T>.PageSize.init -> void
+Dowel.PagedResult<T>.TotalCount.get -> int
+Dowel.PagedResult<T>.TotalCount.init -> void
+Dowel.PagedResult<T>.TotalPages.get -> int
+Dowel.SortDirection
+Dowel.SortDirection.Ascending = 0 -> Dowel.SortDirection
+Dowel.SortDirection.Descending = 1 -> Dowel.SortDirection
+Dowel.SortOrder<TColumn>
+Dowel.SortOrder<TColumn>.Column.get -> TColumn
+Dowel.SortOrder<TColumn>.Column.init -> void
+Dowel.SortOrder<TColumn>.Deconstruct(out TColumn Column, out Dowel.SortDirection Direction) -> void
+Dowel.SortOrder<TColumn>.Direction.get -> Dowel.SortDirection
+Dowel.SortOrder<TColumn>.Direction.init -> void
+Dowel.SortOrder<TColumn>.Equals(Dowel.SortOrder<TColumn> other) -> bool
+Dowel.SortOrder<TColumn>.SortOrder() -> void
+Dowel.SortOrder<TColumn>.SortOrder(TColumn Column, Dowel.SortDirection Direction) -> void
+Dowel.ValueRange<T>
+Dowel.ValueRange<T>.Deconstruct(out T? Min, out T? Max) -> void
+Dowel.ValueRange<T>.Equals(Dowel.ValueRange<T> other) -> bool
+Dowel.ValueRange<T>.Max.get -> T?
+Dowel.ValueRange<T>.Max.init -> void
+Dowel.ValueRange<T>.Min.get -> T?
+Dowel.ValueRange<T>.Min.init -> void
+Dowel.ValueRange<T>.ValueRange() -> void
+Dowel.ValueRange<T>.ValueRange(T? Min, T? Max) -> void
+override Dowel.Optional<T>.Equals(object? obj) -> bool
+override Dowel.Optional<T>.GetHashCode() -> int
+override Dowel.Optional<T>.ToString() -> string!
+override Dowel.PagedResult<T>.Equals(object? obj) -> bool
+override Dowel.PagedResult<T>.GetHashCode() -> int
+override Dowel.PagedResult<T>.ToString() -> string!
+override Dowel.SortOrder<TColumn>.GetHashCode() -> int
+override Dowel.ValueRange<T>.GetHashCode() -> int
+static Dowel.Optional<T>.implicit operator Dowel.Optional<T>(T value) -> Dowel.Optional<T>
+static Dowel.Optional<T>.operator !=(Dowel.Optional<T> left, Dowel.Optional<T> right) -> bool
+static Dowel.Optional<T>.operator ==(Dowel.Optional<T> left, Dowel.Optional<T> right) -> bool
+static Dowel.PagedResult<T>.operator !=(Dowel.PagedResult<T>? left, Dowel.PagedResult<T>? right) -> bool
+static Dowel.PagedResult<T>.operator ==(Dowel.PagedResult<T>? left, Dowel.PagedResult<T>? right) -> bool
+static Dowel.SortOrder<TColumn>.operator !=(Dowel.SortOrder<TColumn> left, Dowel.SortOrder<TColumn> right) -> bool
+static Dowel.SortOrder<TColumn>.operator ==(Dowel.SortOrder<TColumn> left, Dowel.SortOrder<TColumn> right) -> bool
+static Dowel.ValueRange<T>.operator !=(Dowel.ValueRange<T> left, Dowel.ValueRange<T> right) -> bool
+static Dowel.ValueRange<T>.operator ==(Dowel.ValueRange<T> left, Dowel.ValueRange<T> right) -> bool
+~override Dowel.SortOrder<TColumn>.Equals(object obj) -> bool
+~override Dowel.SortOrder<TColumn>.ToString() -> string
+~override Dowel.ValueRange<T>.Equals(object obj) -> bool
+~override Dowel.ValueRange<T>.ToString() -> string

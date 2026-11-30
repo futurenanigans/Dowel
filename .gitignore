@@ -1,0 +1,11 @@
+bin/
+obj/
+.vs/
+*.user
+TestResults/
+StrykerOutput/
+.claude/
+artifacts/
+.awl/
+
+BenchmarkDotNet.Artifacts/
