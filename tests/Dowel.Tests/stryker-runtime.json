@@ -1,0 +1,12 @@
+{
+  "stryker-config": {
+    "project": "Dowel.csproj",
+    "test-projects": [ "Dowel.Tests.csproj" ],
+    "test-runner": "mtp",
+    "coverage-analysis": "perTest",
+    "mutation-level": "Standard",
+    "concurrency": 3,
+    "reporters": [ "json", "html", "progress", "cleartext" ],
+    "thresholds": { "high": 80, "low": 60, "break": 0 }
+  }
+}

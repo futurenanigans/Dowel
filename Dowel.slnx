@@ -1,0 +1,12 @@
+<Solution>
+  <Folder Name="/src/">
+    <Project Path="src/Dowel/Dowel.csproj" />
+    <Project Path="src/Dowel.Generator/Dowel.Generator.csproj" />
+  </Folder>
+  <Folder Name="/samples/">
+    <Project Path="samples/Dowel.DocsExamples/Dowel.DocsExamples.csproj" />
+  </Folder>
+  <Folder Name="/tests/">
+    <Project Path="tests/Dowel.Tests/Dowel.Tests.csproj" />
+  </Folder>
+</Solution>

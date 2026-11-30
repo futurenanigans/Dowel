@@ -1,0 +1,64 @@
+name: CI
+
+on:
+  push:
+  pull_request:
+
+env:
+  DOTNET_NOLOGO: true
+  DOTNET_CLI_TELEMETRY_OPTOUT: true
+  PACKAGE_VERSION: 0.0.0-ci.${{ github.run_number }}
+
+jobs:
+  build-test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: actions/setup-dotnet@v6
+        with:
+          global-json-file: global.json
+          dotnet-version: |
+            8.0.x
+            9.0.x
+            10.0.x
+
+      - run: dotnet restore Dowel.slnx
+
+      - run: dotnet build Dowel.slnx -c Release --no-restore -p:Version=${{ env.PACKAGE_VERSION }} -p:ContinuousIntegrationBuild=true
+
+      - run: dotnet test --solution Dowel.slnx -c Release --no-build
+
+      - run: dotnet pack src/Dowel/Dowel.csproj -c Release --no-build -p:Version=${{ env.PACKAGE_VERSION }} -o artifacts/packages
+
+      - uses: actions/upload-artifact@v7
+        with:
+          name: packages
+          path: artifacts/packages/*.*nupkg
+          if-no-files-found: error
+
+  min-sdk:
+    needs: build-test
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: samples/Dowel.MinSdkConsumer
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: actions/download-artifact@v8
+        with:
+          name: packages
+          path: artifacts/packages
+
+      - uses: actions/setup-dotnet@v6
+        with:
+          dotnet-version: |
+            8.0.x
+            9.0.100
+
+      - run: dotnet --version
+
+      - run: dotnet build -c Release -p:DowelVersion=${{ env.PACKAGE_VERSION }}
+
+      - run: dotnet run -c Release --no-build -p:DowelVersion=${{ env.PACKAGE_VERSION }}
