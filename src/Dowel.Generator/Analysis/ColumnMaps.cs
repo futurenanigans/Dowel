@@ -51,7 +51,7 @@ internal sealed class ColumnMaps
                     mapping.Value.Attribute,
                     Diagnostics.MappingTargetNotFound,
                     KnownTypes.MapColumnName,
-                    scope.Repository.Name,
+                    Symbols.Named(scope.Repository),
                     mapping.Key,
                     $"is not a constructor parameter or settable property of '{contract.Name}' or a property of a values type this repository writes");
             }

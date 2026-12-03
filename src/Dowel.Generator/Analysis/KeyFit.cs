@@ -16,7 +16,7 @@ internal static class KeyFit
         {
             if (WhyNotSupported(action, keys) is { } reason)
             {
-                scope.Diagnostics.Add(Diagnostics.CannotGenerate, scope.Repository.Name, reason);
+                scope.Diagnostics.Add(Diagnostics.CannotGenerate, Symbols.Named(scope.Repository), reason);
             }
         }
 
@@ -29,7 +29,7 @@ internal static class KeyFit
         {
             if (WhyAddCannotReadBack(action, keys) is { } reason)
             {
-                scope.Diagnostics.Add(Diagnostics.CannotGenerate, scope.Repository.Name, reason);
+                scope.Diagnostics.Add(Diagnostics.CannotGenerate, Symbols.Named(scope.Repository), reason);
             }
         }
     }
@@ -51,7 +51,7 @@ internal static class KeyFit
         string? missing = keys.IsComposite ? "has a composite key" : keys.Key is null ? "has no key the generator can see" : null;
         return missing is null
             ? null
-            : $"{action.Name} reads the added row back because its contract reads through a navigation, and '{keys.Entity.Name}' {missing}; implement AddAsync by hand";
+            : $"{action.Name} reads the added row back because its contract reads through a navigation, and '{Symbols.Named(keys.Entity)}' {missing}; implement AddAsync by hand";
     }
 
     private static string? WhyAlternateKeyDoesNotFit(INamedTypeSymbol action, EntityKeys keys)
@@ -68,8 +68,8 @@ internal static class KeyFit
     {
         return keys switch
         {
-            { IsComposite: true } => $"'{keys.Entity.Name}' has a composite key, which {action.Name} does not support; implement its method by hand",
-            { Key: null } => $"'{keys.Entity.Name}' has no key the generator can see, which {action.Name} needs; name it Id, mark it [Key] or [PrimaryKey], or set Key on [GeneratedRepository]",
+            { IsComposite: true } => $"'{Symbols.Named(keys.Entity)}' has a composite key, which {action.Name} does not support; implement its method by hand",
+            { Key: null } => $"'{Symbols.Named(keys.Entity)}' has no key the generator can see, which {action.Name} needs; name it Id, mark it [Key] or [PrimaryKey], or set Key on [GeneratedRepository]",
             { Key: { } property } when comparesKey && !HasType(property, StorageActions.KeyOf(action)) => $"{action.Name} asks for another key type than '{property.Name}' has",
             _ => null,
         };
@@ -79,7 +79,7 @@ internal static class KeyFit
     {
         return keys.Version switch
         {
-            null => $"'{keys.Entity.Name}' has no concurrency token the generator can see, which {action.Name} needs to tell that a row changed; mark it [ConcurrencyCheck] or [Timestamp], or set Version on [GeneratedRepository]",
+            null => $"'{Symbols.Named(keys.Entity)}' has no concurrency token the generator can see, which {action.Name} needs to tell that a row changed; mark it [ConcurrencyCheck] or [Timestamp], or set Version on [GeneratedRepository]",
             { } property when !SymbolEqualityComparer.Default.Equals(property.Type, StorageActions.VersionOf(action)) => $"{action.Name} asks for another version type than '{property.Name}' has",
             _ => null,
         };

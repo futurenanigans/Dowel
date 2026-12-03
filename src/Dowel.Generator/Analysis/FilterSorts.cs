@@ -33,7 +33,7 @@ internal static class FilterSorts
             }
 
             string problem = column is null
-                ? $"'{columns.Name}.{member.Name}' names no member of '{resolver.Contract.Name}' and no property of '{resolver.Entity.Name}'"
+                ? $"'{columns.Name}.{member.Name}' names no member of '{Symbols.Named(resolver.Contract)}' and no property of '{Symbols.Named(resolver.Entity)}'"
                 : $"'{columns.Name}.{member.Name}' names '{column.Path}', which a query cannot sort by";
             ISymbol cause = member.Locations.Any(location => location.IsInSource) ? member : source.Property;
             report.SortKey(source.Filter, cause, problem);

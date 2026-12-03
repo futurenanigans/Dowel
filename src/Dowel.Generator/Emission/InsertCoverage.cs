@@ -15,14 +15,9 @@ internal static class InsertCoverages
     {
         foreach (ActionModel action in model.Actions.Where(action => action.Kind is ActionKind.Add or ActionKind.UpsertByAlternateKey))
         {
-            IEnumerable<string> written = model.Writes.First(write => write.ValuesType == action.ValuesType).Values.Select(value => value.Column);
+            WriteModel write = model.Writes.First(write => write.ValuesType == action.ValuesType);
             IEnumerable<string> key = action.Kind == ActionKind.UpsertByAlternateKey ? [model.AlternateKeyProperty] : [];
-            yield return new InsertCoverage(Short(action.ValuesType), [.. written, .. key, .. model.SetOnSave]);
+            yield return new InsertCoverage(write.ShortName, [.. write.Values.Select(value => value.Column), .. key, .. model.SetOnSave]);
         }
-    }
-
-    private static string Short(string qualified)
-    {
-        return qualified.Substring(qualified.LastIndexOf('.') + 1);
     }
 }

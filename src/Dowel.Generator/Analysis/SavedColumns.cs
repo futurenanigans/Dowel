@@ -39,7 +39,7 @@ internal static class SavedColumns
 
             foreach (string unknown in declaration.UnknownProperties())
             {
-                string[] arguments = [KnownTypes.SetOnSaveName, declaration.Type.Name, unknown, $"is not a property of '{declaration.Type.Name}'"];
+                string[] arguments = [KnownTypes.SetOnSaveName, Symbols.Named(declaration.Type), unknown, $"is not a property of '{Symbols.Named(declaration.Type)}'"];
                 diagnostics.Add(new DiagnosticInfo(Diagnostics.MappingTargetNotFound, declaration.Location, new EquatableArray<string>([.. arguments])));
             }
         }

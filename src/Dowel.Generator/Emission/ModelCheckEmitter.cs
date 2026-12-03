@@ -6,8 +6,10 @@ namespace Dowel.Generator.Emission;
 
 // Writes VerifyModel, which a consumer's test calls with the DbContext's model to compare what the generator assumed
 // from the entity class with what EF Core configured, including OnModelCreating: the primary key the lookups use, a
-// unique key or index on the alternate key, the concurrency token the update checks, and that every insert writes
-// each required column that neither the model nor, by [assembly: SetOnSave], the context fills in. Every mismatch is listed in one InvalidOperationException.
+// unique key or index on the alternate key, the concurrency token the update checks, that every insert writes each
+// required column that neither the model nor, by [assembly: SetOnSave], the context fills in, and that no update or
+// upsert writes a column the model saves only with the insert. Every mismatch is listed in one
+// InvalidOperationException.
 internal static class ModelCheckEmitter
 {
     private const string Metadata = "global::Microsoft.EntityFrameworkCore.Metadata";
@@ -24,6 +26,7 @@ internal static class ModelCheckEmitter
         EmitAlternateKey(writer, model);
         EmitVersion(writer, model);
         EmitInserts(writer, model);
+        EmitUpdates(writer, model);
         writer.Line();
         writer.Open("if (problems.Count > 0)");
         writer.Line($"throw new {GlobalNames.InvalidOperationException}(\"{model.ClassName} does not match the model: \" + string.Join(\" \", problems));");
@@ -71,6 +74,19 @@ internal static class ModelCheckEmitter
         writer.Open($"if (entity.FindProperty(\"{model.VersionProperty}\") is not {{ IsConcurrencyToken: true }})");
         writer.Line($"problems.Add(\"'{model.VersionProperty}' is not a concurrency token in the model, so an update cannot tell that the row changed.\");");
         writer.Close();
+    }
+
+    private static void EmitUpdates(CodeWriter writer, RepositoryModel model)
+    {
+        foreach (UpdateCoverage update in UpdateCoverages.Of(model))
+        {
+            writer.Line();
+            writer.Open($"foreach (string column in new string[] {{ {string.Join(CodeWriter.ListSeparator, update.Columns.Select(column => $"\"{column}\""))} }})");
+            writer.Open($"if (entity.FindProperty(column) is {{ }} written && written.GetAfterSaveBehavior() != {Metadata}.PropertySaveBehavior.Save)");
+            writer.Line($"problems.Add(\"An {update.Write} of '{update.ValuesType}' writes column '\" + column + \"', which the model does not save after the insert.\");");
+            writer.Close();
+            writer.Close();
+        }
     }
 
     private static void EmitInserts(CodeWriter writer, RepositoryModel model)

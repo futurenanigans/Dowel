@@ -12,8 +12,6 @@ internal static class ProjectionEmitter
 {
     private const string Row = "entity";
 
-    private const string Separator = ", ";
-
     public static void Emit(CodeWriter writer, RepositoryModel model, ProjectionModel projection)
     {
         string function = $"{GlobalNames.Func}<{model.EntityType}, {model.ContractType}>";
@@ -28,13 +26,13 @@ internal static class ProjectionEmitter
 
     private static string Construct(ContractProjection contract, string row, int depth)
     {
-        string call = $"new {contract.ContractType}({string.Join(Separator, contract.Arguments.Select(value => Value(value, row, depth)))})";
+        string call = $"new {contract.ContractType}({string.Join(CodeWriter.ListSeparator, contract.Arguments.Select(value => Value(value, row, depth)))})";
         if (contract.Initializers.Count == 0)
         {
             return call;
         }
 
-        string initializers = string.Join(Separator, contract.Initializers.Select(member => $"{Identifiers.Escape(member.Name)} = {Value(member.Value, row, depth)}"));
+        string initializers = string.Join(CodeWriter.ListSeparator, contract.Initializers.Select(member => $"{Identifiers.Escape(member.Name)} = {Value(member.Value, row, depth)}"));
         return $"{call} {{ {initializers} }}";
     }
 

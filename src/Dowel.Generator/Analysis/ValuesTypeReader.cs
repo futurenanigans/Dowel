@@ -32,21 +32,21 @@ internal static class ValuesTypeReader
                 : Symbols.ReadableProperties(scope.Entity).FirstOrDefault(candidate => candidate.Name == columnName);
             if (column is null || !CanSet(column, assignedToExisting, scope) || !scope.Compilation.ClassifyConversion(optionalValue ?? value.Type, column.Type).IsImplicit)
             {
-                scope.Diagnostics.Add(value, Diagnostics.WrittenValueWithoutColumn, values.Name, value.Name, columnName, scope.Entity.Name);
+                scope.Diagnostics.Add(value, Diagnostics.WrittenValueWithoutColumn, Symbols.Named(values), value.Name, columnName, Symbols.Named(scope.Entity));
                 continue;
             }
 
             bool dropsNull = DropsNull(optionalValue ?? value.Type, column.Type);
             if (dropsNull)
             {
-                scope.Diagnostics.Add(value, Diagnostics.NullableValueIntoNonNullableColumn, values.Name, value.Name, column.Name, Symbols.Short(column.Type));
+                scope.Diagnostics.Add(value, Diagnostics.NullableValueIntoNonNullableColumn, Symbols.Named(values), value.Name, column.Name, Symbols.Short(column.Type));
             }
 
             written.Add(new WrittenValue(value.Name, column.Name, optionalValue is not null, dropsNull));
             hasPlainValue |= optionalValue is null;
         }
 
-        return new WriteModel(Symbols.QualifiedWithoutAnnotation(values), new EquatableArray<WrittenValue>([.. written]), hasPlainValue);
+        return new WriteModel(Symbols.QualifiedWithoutAnnotation(values), new EquatableArray<WrittenValue>([.. written]), hasPlainValue, Symbols.Named(values));
     }
 
     private static bool CanSet(IPropertySymbol column, bool assignedToExisting, RepositoryScope scope)

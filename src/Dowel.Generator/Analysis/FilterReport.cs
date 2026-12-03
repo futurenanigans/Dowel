@@ -13,12 +13,12 @@ internal sealed class FilterReport(DiagnosticBag diagnostics)
 
     public void NotACondition(FilterProperty source)
     {
-        Add(source.Property, Diagnostics.FilterPropertyNotACondition, source.Filter.Name, source.Property.Name);
+        Add(source.Property, Diagnostics.FilterPropertyNotACondition, Symbols.Named(source.Filter), source.Property.Name);
     }
 
     public void WithoutColumn(FilterProperty source, FilterColumns columns)
     {
-        Add(source.Property, Diagnostics.FilterConditionWithoutColumn, source.Filter.Name, source.Property.Name, columns.Contract.Name, columns.Entity.Name);
+        Add(source.Property, Diagnostics.FilterConditionWithoutColumn, Symbols.Named(source.Filter), source.Property.Name, Symbols.Named(columns.Contract), Symbols.Named(columns.Entity));
     }
 
     public void WrongShape(FilterProperty source, ColumnPath column)
@@ -33,23 +33,23 @@ internal sealed class FilterReport(DiagnosticBag diagnostics)
 
     public void Unordered(FilterProperty source, ITypeSymbol bound)
     {
-        Add(source.Property, Diagnostics.RangeOfUnorderedType, source.Filter.Name, source.Property.Name, Symbols.Short(bound));
+        Add(source.Property, Diagnostics.RangeOfUnorderedType, Symbols.Named(source.Filter), source.Property.Name, Symbols.Short(bound));
     }
 
     public void SecondSort(FilterProperty source)
     {
         string problem = $"'{source.Property.Name}' is a second sort, and a filter type has at most one";
-        Add(source.Property, Diagnostics.FilterSortCannotBeGenerated, source.Filter.Name, problem);
+        Add(source.Property, Diagnostics.FilterSortCannotBeGenerated, Symbols.Named(source.Filter), problem);
     }
 
     public void SortKey(ITypeSymbol filter, ISymbol cause, string problem)
     {
-        Add(cause, Diagnostics.FilterSortCannotBeGenerated, filter.Name, problem);
+        Add(cause, Diagnostics.FilterSortCannotBeGenerated, Symbols.Named(filter), problem);
     }
 
     public void WithoutCondition(ITypeSymbol filter)
     {
-        Add(filter, Diagnostics.FilterWithoutCondition, filter.Name);
+        Add(filter, Diagnostics.FilterWithoutCondition, Symbols.Named(filter));
     }
 
     public void Ambiguous(ITypeSymbol filter, InheritedProperties properties)
@@ -65,7 +65,7 @@ internal sealed class FilterReport(DiagnosticBag diagnostics)
         Add(
             source.Property,
             Diagnostics.FilterConditionTypeMismatch,
-            source.Filter.Name,
+            Symbols.Named(source.Filter),
             source.Property.Name,
             Symbols.Short(source.Property.Type),
             column.Path,

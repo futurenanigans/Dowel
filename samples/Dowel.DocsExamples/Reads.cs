@@ -52,6 +52,7 @@ namespace Dowel.DocsExamples.Reads.Lookup
     [GeneratedRepository(typeof(OrderEntity))]
     internal sealed partial class OrderRepository(ShopContext context) :
         IGetById<Order, int>,
+        IGetByIds<Order, int>,
         IExistsById<Order, int>,
         IGetPage<Order>;
 
@@ -64,6 +65,12 @@ namespace Dowel.DocsExamples.Reads.Lookup
             bool exists = await ((IExistsById<Order, int>)orders).ExistsAsync(42, cancellationToken);
             PagedResult<Order> page = await ((IGetPage<Order>)orders).ListAsync(page: 2, pageSize: 20, cancellationToken);
             return (order, exists, page);
+        }
+
+        public static Task<IReadOnlyList<Order>> SeveralAsync(ShopContext context, CancellationToken cancellationToken)
+        {
+            IGetByIds<Order, int> orders = new OrderRepository(context);
+            return orders.GetAsync([7, 19, 1999], cancellationToken);
         }
     }
 }

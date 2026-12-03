@@ -41,8 +41,9 @@ It throws `InvalidOperationException` listing every mismatch it finds:
 - the `[AlternateKey]` property has no unique index or alternate key of its own, so an upsert can insert a duplicate
 - the property the update checks is not a concurrency token in the model
 - a column the model requires, and gives no generated or default value, is not written by an insert of `IAdd` or `IUpsertByAlternateKey`
+- a column an `IUpdateById` or `IUpsertByAlternateKey` values type writes to an existing row is saved only with the insert, because the model sets its after-save behavior to `Throw` or `Ignore`
 
-The last check also reports a column listed with `[NotWritten]` when the model gives it no default value or default SQL. EF Core then inserts the property's CLR default explicitly, and the database default never applies. It does not report a column named by `[assembly: SetOnSave]`, because the model cannot show what the context sets when it saves.
+The insert check also reports a column listed with `[NotWritten]` when the model gives it no default value or default SQL. EF Core then inserts the property's CLR default explicitly, and the database default never applies. It does not report a column named by `[assembly: SetOnSave]`, because the model cannot show what the context sets when it saves.
 
 ## Global query filters
 

@@ -51,6 +51,6 @@ internal sealed record AmbiguousProperty(string Name, ITypeSymbol First, ITypeSy
 {
     public string[] Arguments(ITypeSymbol type)
     {
-        return [type.Name, Name, Symbols.Short(First), Symbols.Short(Second)];
+        return [Symbols.Named(type), Name, Symbols.Short(First), Symbols.Short(Second)];
     }
 }

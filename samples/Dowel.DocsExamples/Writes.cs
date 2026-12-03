@@ -39,6 +39,23 @@ namespace Dowel.DocsExamples.Writes.Add
             await transaction.CommitAsync(cancellationToken);
             return added;
         }
+
+        public static Task<Order> RunWithRetriesAsync(ShopContext context, CancellationToken cancellationToken)
+        {
+            IAdd<Order, OrderValues> orders = new OrderRepository(context);
+            IExecutionStrategy strategy = context.Database.CreateExecutionStrategy();
+            return strategy.ExecuteAsync(
+                async attempt =>
+                {
+                    context.ChangeTracker.Clear();
+                    await using IDbContextTransaction transaction = await context.Database.BeginTransactionAsync(attempt);
+                    Order added = await orders.AddAsync(new OrderValues("A-1003", 275m), attempt);
+                    await context.SaveChangesAsync(attempt);
+                    await transaction.CommitAsync(attempt);
+                    return added;
+                },
+                cancellationToken);
+        }
     }
 }
 
@@ -140,11 +157,19 @@ namespace Dowel.DocsExamples.Writes.Sync
     [GeneratedRepository(typeof(OrderEntity))]
     internal sealed partial class OrderRepository(ShopContext context) :
         IAdd<Order, OrderValues>,
+        IGetByAlternateKey<Order, string>,
         IUpsertByAlternateKey<Order, string, OrderValues>,
         IDeleteByAlternateKey<Order, string>;
 
     internal static class Usage
     {
+        public static Task<Order?> FindAsync(ShopContext context, CancellationToken cancellationToken)
+        {
+            IGetByAlternateKey<Order, string> orders = new OrderRepository(context);
+            return orders.GetAsync("crm-8050", cancellationToken);
+        }
+
+
         public static async Task<bool> SyncAsync(ShopContext context, OrderValues values, CancellationToken cancellationToken)
         {
             OrderRepository orders = new(context);

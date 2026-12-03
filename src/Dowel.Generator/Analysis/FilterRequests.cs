@@ -26,7 +26,7 @@ internal static class FilterRequests
                 continue;
             }
 
-            scope.Diagnostics.Add(attribute, Diagnostics.MappingTargetNotFound, KnownTypes.GenerateFilterName, scope.Repository.Name, "null", "is not a filter type");
+            scope.Diagnostics.Add(attribute, Diagnostics.MappingTargetNotFound, KnownTypes.GenerateFilterName, Symbols.Named(scope.Repository), "null", "is not a filter type");
         }
     }
 }

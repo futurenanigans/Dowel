@@ -33,7 +33,7 @@ internal static class StorageActions
 
     public static bool ReadsProjection(INamedTypeSymbol action)
     {
-        return Kind(action) is ActionKind.GetById or ActionKind.GetPage or ActionKind.GetFilteredPage or ActionKind.Add;
+        return Kind(action) is ActionKind.GetById or ActionKind.GetByIds or ActionKind.GetByAlternateKey or ActionKind.GetPage or ActionKind.GetFilteredPage or ActionKind.Add;
     }
 
     public static bool AssignsAnExistingRow(INamedTypeSymbol action)
@@ -85,7 +85,9 @@ internal static class StorageActions
         return metadataName switch
         {
             "IGetById`2" => new ActionShape(ActionKind.GetById, KeyNeed.PrimaryKey),
+            "IGetByIds`2" => new ActionShape(ActionKind.GetByIds, KeyNeed.PrimaryKey),
             "IExistsById`2" => new ActionShape(ActionKind.ExistsById, KeyNeed.PrimaryKey),
+            "IGetByAlternateKey`2" => new ActionShape(ActionKind.GetByAlternateKey, KeyNeed.AlternateKey),
             "IGetPage`1" => new ActionShape(ActionKind.GetPage, KeyNeed.PrimaryKeyToOrderBy),
             "IGetFilteredPage`2" => new ActionShape(ActionKind.GetFilteredPage, KeyNeed.PrimaryKeyToOrderBy),
             "ICountFiltered`2" => new ActionShape(ActionKind.CountFiltered, KeyNeed.None),

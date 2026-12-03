@@ -51,7 +51,7 @@ internal static class Navigations
             IPropertySymbol? property = Symbols.ReadableProperties(owner).FirstOrDefault(candidate => string.Equals(candidate.Name, segment, StringComparison.OrdinalIgnoreCase));
             if (property is null)
             {
-                failure = $"has no segment '{segment}' on '{owner.Name}'";
+                failure = $"has no segment '{segment}' on '{Symbols.Named(owner)}'";
                 return null;
             }
 

@@ -10,18 +10,18 @@ internal sealed class ProjectionReport(RepositoryScope scope)
 {
     public void CannotGenerate(string reason)
     {
-        scope.Diagnostics.Add(Diagnostics.CannotGenerate, scope.Repository.Name, reason);
+        scope.Diagnostics.Add(Diagnostics.CannotGenerate, Symbols.Named(scope.Repository), reason);
     }
 
     public void MissingColumn(ContractMember member, ITypeSymbol row, string columnName, string failure)
     {
         if (Navigations.IsPath(columnName) && scope.Columns.MappingOf(member.Name) is { } attribute)
         {
-            scope.Diagnostics.Add(attribute, Diagnostics.MappingTargetNotFound, KnownTypes.MapColumnName, scope.Repository.Name, columnName, failure);
+            scope.Diagnostics.Add(attribute, Diagnostics.MappingTargetNotFound, KnownTypes.MapColumnName, Symbols.Named(scope.Repository), columnName, failure);
             return;
         }
 
-        scope.Diagnostics.Add(member.Symbol, Diagnostics.ContractParameterWithoutColumn, member.Name, member.Owner.Name, columnName, row.Name);
+        scope.Diagnostics.Add(member.Symbol, Diagnostics.ContractParameterWithoutColumn, member.Name, Symbols.Named(member.Owner), columnName, Symbols.Named(row));
     }
 
     public bool Fits(MemberReading reading, MemberShape shape)

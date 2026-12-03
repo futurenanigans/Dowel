@@ -28,7 +28,7 @@ internal static class WriteAnalyzer
         return new EquatableArray<WriteModel>([.. generated
             .Select(StorageActions.ValuesOf)
             .OfType<ITypeSymbol>()
-            .Select(values => writes[values] with { ValuesType = Symbols.QualifiedWithoutAnnotation(values) })
+            .Select(values => writes[values] with { ValuesType = Symbols.QualifiedWithoutAnnotation(values), ShortName = Symbols.Named(values) })
             .Distinct()]);
     }
 }

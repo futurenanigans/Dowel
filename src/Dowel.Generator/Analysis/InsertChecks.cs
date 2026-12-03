@@ -17,19 +17,19 @@ internal static class InsertChecks
         RequiredColumns.Report(scope, keys, inserts, requiredMembers);
         if (inserts.Length > 0 && EntityConstruction.WhyNotConstructible(scope) is { } reason)
         {
-            scope.Diagnostics.Add(Diagnostics.CannotGenerate, scope.Repository.Name, reason);
+            scope.Diagnostics.Add(Diagnostics.CannotGenerate, Symbols.Named(scope.Repository), reason);
         }
 
         foreach (Insert insert in inserts)
         {
             foreach (string member in requiredMembers.Where(member => !insert.Sets(member, keys)))
             {
-                scope.Diagnostics.Add(Diagnostics.CannotGenerate, scope.Repository.Name, EntityConstruction.WhyNotSet(scope, insert.Values, member));
+                scope.Diagnostics.Add(Diagnostics.CannotGenerate, Symbols.Named(scope.Repository), EntityConstruction.WhyNotSet(scope, insert.Values, member));
             }
 
             foreach (IPropertySymbol value in InheritedProperties.Read(insert.Values).Properties.Where(property => optional.ValueType(property.Type) is not null))
             {
-                scope.Diagnostics.Add(value, Diagnostics.OptionalValueInInsert, insert.Values.Name, value.Name);
+                scope.Diagnostics.Add(value, Diagnostics.OptionalValueInInsert, Symbols.Named(insert.Values), value.Name);
             }
         }
     }

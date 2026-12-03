@@ -118,6 +118,8 @@ public partial class RepositoryGeneratorTests
     [InlineData("DWL001", "ItemRepository", Contract, Head + ";")]
     [InlineData("DWL001", "ItemRepository", Contract, Head + " : IGetById<ItemContract, long>;")]
     [InlineData("DWL001", "ItemRepository", Contract, Head + " : IExistsById<ItemContract, long>;")]
+    [InlineData("DWL001", "ItemRepository", Contract, Head + " : IGetByIds<ItemContract, long>;")]
+    [InlineData("DWL001", "ItemRepository", Contract, Head + " : IGetByAlternateKey<ItemContract, int>;")]
     [InlineData("DWL001", "ItemRepository", Contract, Head + " : IDeleteByAlternateKey<ItemContract, int>;")]
     [InlineData("DWL001", "ItemRepository", Contract, "[AlternateKey(nameof(Item.Name))] " + Head + " : IDeleteByAlternateKey<ItemContract, int>;")]
     [InlineData("DWL001", "ItemRepository", Contract, "[GeneratedRepository(typeof(Keyless))] internal sealed partial class ItemRepository(DbContext context) : IDeleteById<ItemContract, int>;")]
@@ -410,7 +412,9 @@ public partial class RepositoryGeneratorTests
             [AlternateKey(nameof(Item.ExternalId))]
             internal sealed partial class ItemRepository(DbContext context) :
                 IGetById<ItemContract, int>,
+                IGetByIds<ItemContract, int>,
                 IExistsById<ItemContract, int>,
+                IGetByAlternateKey<ItemContract, int>,
                 IGetPage<ItemContract>,
                 IAdd<ItemContract, ItemValues>,
                 IUpdateById<ItemContract, int, ItemValues, DateTimeOffset?>,
@@ -523,6 +527,99 @@ public partial class RepositoryGeneratorTests
         Assert.Contains("key.Properties[0].Name != \"long\"", generated, StringComparison.Ordinal);
         Assert.Contains("entity.FindProperty(\"fixed\")", generated, StringComparison.Ordinal);
         Assert.Contains("property.Name != \"class\" && property.Name != \"event\"", generated, StringComparison.Ordinal);
+    }
+
+    [Fact]
+    public void VerifyModelChecksEachColumnAnUpdateOrUpsertWritesToAStoredRowAndNotTheAlternateKey()
+    {
+        const string ColumnLoop = "foreach (string column in new string[] { ";
+        string source = Usings + """
+            public sealed class Gauge
+            {
+                public int Id { get; set; }
+                public int? Tag { get; set; }
+                public string? Label { get; set; }
+                public int? Reading { get; set; }
+                [ConcurrencyCheck] public int Revision { get; set; }
+            }
+
+            public sealed record GaugeContract(int Id, string? Label);
+            public sealed record GaugeValues(string? Label, int? Reading);
+            public sealed record GaugeSync(int? Tag, string? Label);
+            public sealed record GaugeTag(int? Tag);
+
+            [GeneratedRepository(typeof(Gauge))]
+            [AlternateKey(nameof(Gauge.Tag))]
+            internal sealed partial class GaugeRepository(DbContext context) :
+                IUpdateById<GaugeContract, int, GaugeValues, int>,
+                IUpsertByAlternateKey<GaugeContract, int, GaugeSync>,
+                IUpsertByAlternateKey<GaugeContract, int, GaugeTag>;
+            """;
+
+        string generated = GeneratedAndCompiled(source);
+
+        Assert.Contains(ColumnLoop + "\"Label\", \"Reading\" })", generated, StringComparison.Ordinal);
+        Assert.Contains("problems.Add(\"An update of 'GaugeValues' writes column '\" + column + \"', which the model does not save after the insert.\");", generated, StringComparison.Ordinal);
+        Assert.Contains("if (entity.FindProperty(column) is { } written && written.GetAfterSaveBehavior() != global::Microsoft.EntityFrameworkCore.Metadata.PropertySaveBehavior.Save)", generated, StringComparison.Ordinal);
+        Assert.Contains(ColumnLoop + "\"Label\" })", generated, StringComparison.Ordinal);
+        Assert.Contains("problems.Add(\"An upsert of 'GaugeSync' writes column '\" + column + \"', which the model does not save after the insert.\");", generated, StringComparison.Ordinal);
+        Assert.DoesNotContain(ColumnLoop + " })", generated, StringComparison.Ordinal);
+        Assert.DoesNotContain("'GaugeTag' writes column", generated, StringComparison.Ordinal);
+    }
+
+    [Fact]
+    public void VerifyModelNamesAGenericOrNestedValuesTypeWithoutItsNamespaces()
+    {
+        string source = $$"""
+            {{Usings}}
+            {{Contract}}
+
+            namespace Stock
+            {
+                public sealed record Tagged<T>(string Name, int Count);
+
+                public static class Drafts
+                {
+                    public sealed record Renamed(string Name);
+                }
+
+                [AlternateKey(nameof(Item.ExternalId))]
+                {{Head}} :
+                    IAdd<ItemContract, Tagged<string>>,
+                    IUpsertByAlternateKey<ItemContract, int, Tagged<Drafts.Renamed?>>,
+                    IUpdateById<ItemContract, int, Drafts.Renamed, DateTimeOffset?>;
+            }
+            """;
+
+        string generated = GeneratedAndCompiled(source);
+
+        Assert.Contains("An insert of 'Tagged<string>' leaves", generated, StringComparison.Ordinal);
+        Assert.Contains("An upsert of 'Tagged<Drafts.Renamed?>' writes", generated, StringComparison.Ordinal);
+        Assert.Contains("An update of 'Drafts.Renamed' writes", generated, StringComparison.Ordinal);
+    }
+
+    [Fact]
+    public void DiagnosticNamesAGenericNestedValuesTypeWithItsContainingTypeAndTypeArguments()
+    {
+        string source = $$"""
+            {{Usings}}
+            {{Contract}}
+
+            namespace Stock
+            {
+                public static class Drafts
+                {
+                    public sealed record Labelled<T>(string Name, int Count, T Label);
+                }
+
+                {{Head}} : IAdd<ItemContract, Drafts.Labelled<string?>>;
+            }
+            """;
+
+        Diagnostic diagnostic = Assert.Single(Run(source).Diagnostics);
+
+        Assert.Equal("DWL004", diagnostic.Id);
+        Assert.Contains("'Drafts.Labelled<string?>.Label' is written", diagnostic.GetMessage(System.Globalization.CultureInfo.InvariantCulture), StringComparison.Ordinal);
     }
 
     [Fact]

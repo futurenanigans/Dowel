@@ -37,7 +37,7 @@ internal static class RepositoryEmitter
         foreach (ActionModel action in model.Actions)
         {
             writer.Separate();
-            ActionEmitter.Emit(writer, model, action);
+            ActionEmitter.Emit(new ActionScope(writer, model, action));
         }
 
         FilterEmitter.EmitHelpers(writer, model);

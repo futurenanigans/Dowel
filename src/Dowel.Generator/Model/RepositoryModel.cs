@@ -8,7 +8,9 @@ namespace Dowel.Generator.Model;
 internal enum ActionKind
 {
     GetById,
+    GetByIds,
     ExistsById,
+    GetByAlternateKey,
     GetPage,
     GetFilteredPage,
     CountFiltered,
@@ -62,8 +64,9 @@ internal sealed record RepositoryAnalysis(RepositoryModel Model, EquatableArray<
 // actions that write values, and VersionType for the update.
 internal sealed record ActionModel(ActionKind Kind, string InterfaceType, string ArgumentType, string ValuesType, string VersionType);
 
-// HasPlainValue is set when a value is not Optional, so an update always writes at least one column.
-internal sealed record WriteModel(string ValuesType, EquatableArray<WrittenValue> Values, bool HasPlainValue);
+// HasPlainValue is set when a value is not Optional, so an update always writes at least one column. ShortName is
+// the values type as a message shows it.
+internal sealed record WriteModel(string ValuesType, EquatableArray<WrittenValue> Values, bool HasPlainValue, string ShortName);
 
 // IsOptional is set for a Dowel.Optional<T> property, which an update writes only when it is set. DropsNull is set
 // when a reference value that can be null is written to a column that cannot.

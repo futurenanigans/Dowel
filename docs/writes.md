@@ -45,6 +45,27 @@ The save inside `AddAsync` runs every `SaveChanges` interceptor registered on th
 
 The returned contract comes from the same projection as a read. When the projection reads a navigation, `AddAsync` reads the row back by its primary key, which needs a single primary key the generator can see.
 
+## Transactions with a retrying execution strategy
+
+A provider configured to retry, as SQL Server is with `EnableRetryOnFailure`, refuses a transaction opened outside its execution strategy: `BeginTransactionAsync` throws `InvalidOperationException`. The unit of work then runs inside the strategy, which runs it again from the start after a transient failure:
+
+```csharp
+IExecutionStrategy strategy = context.Database.CreateExecutionStrategy();
+Order added = await strategy.ExecuteAsync(
+    async attempt =>
+    {
+        context.ChangeTracker.Clear();
+        await using IDbContextTransaction transaction = await context.Database.BeginTransactionAsync(attempt);
+        Order added = await orders.AddAsync(new OrderValues("A-1003", 275m), attempt);
+        await context.SaveChangesAsync(attempt);
+        await transaction.CommitAsync(attempt);
+        return added;
+    },
+    cancellationToken);
+```
+
+Clearing the change tracker first keeps a second attempt from sending what the failed one staged. It also drops anything staged before the unit started, so every write of the unit is made inside the delegate. The delegate can run more than once, so a call to another service does not belong in it.
+
 ## Required columns
 
 An insert must write every required column: a public settable entity property of a value type, `string` or `byte[]` that cannot be null. That is a value type that is not `Nullable<T>`, a reference type that is not nullable in a nullable-enabled file, or a property marked `[Required]`. These are left out:
@@ -139,15 +160,17 @@ The alternate key is the entity property that carries the other system's key, na
 [AlternateKey(nameof(OrderEntity.ExternalId))]
 [GeneratedRepository(typeof(OrderEntity))]
 internal sealed partial class OrderRepository(ShopContext context) :
+    IGetByAlternateKey<Order, string>,
     IUpsertByAlternateKey<Order, string, OrderValues>,
     IDeleteByAlternateKey<Order, string>;
 
+Order? stored = await orders.GetAsync("crm-8050", cancellationToken);
 await orders.UpsertAsync("crm-7731", values, cancellationToken);
 bool existed = await orders.DeleteAsync("crm-9001", cancellationToken);
 await context.SaveChangesAsync(cancellationToken);
 ```
 
-Both actions look among the inserts the context has staged before they query, so two upserts of one key in a unit of work change one row, and a delete takes a staged insert back out. Staged rows are compared in memory, so two string keys that differ only by case are two rows there even when the database's collation would call them one.
+The upsert and the delete look among the inserts the context has staged before they query, so two upserts of one key in a unit of work change one row, and a delete takes a staged insert back out. [`IGetByAlternateKey`](reads.md#look-up-by-a-key-from-another-system) reads stored rows only. Staged rows are compared in memory, so two string keys that differ only by case are two rows there even when the database's collation would call them one.
 
 The row is found with `==` on the key, or with `Equals` when the key is a struct that declares no public `==` taking the struct on both sides. For a string key, the database compares the strings by the column's collation, so the lookup is case-insensitive where the collation is. The property needs a unique index, which [VerifyModel](model.md#check-the-model-in-a-test) checks.
 

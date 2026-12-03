@@ -10,6 +10,11 @@ internal static class Symbols
     private static readonly SymbolDisplayFormat s_qualified = SymbolDisplayFormat.FullyQualifiedFormat
         .AddMiscellaneousOptions(SymbolDisplayMiscellaneousOptions.IncludeNullableReferenceTypeModifier);
 
+    private static readonly SymbolDisplayFormat s_withContainingTypes = new(
+        typeQualificationStyle: SymbolDisplayTypeQualificationStyle.NameAndContainingTypes,
+        genericsOptions: SymbolDisplayGenericsOptions.IncludeTypeParameters,
+        miscellaneousOptions: SymbolDisplayMiscellaneousOptions.UseSpecialTypes | SymbolDisplayMiscellaneousOptions.IncludeNullableReferenceTypeModifier);
+
     public static string Qualified(ITypeSymbol type)
     {
         return type.ToDisplayString(s_qualified);
@@ -26,13 +31,23 @@ internal static class Symbols
 
     public static string Short(ITypeSymbol type)
     {
-        return type.ToDisplayString(SymbolDisplayFormat.MinimallyQualifiedFormat);
+        return type.ToDisplayString(s_withContainingTypes);
+    }
+
+    public static string Named(ITypeSymbol type)
+    {
+        return Short(type.WithNullableAnnotation(NullableAnnotation.NotAnnotated));
     }
 
     public static bool IsInSystemNamespace(ITypeSymbol type)
     {
-        string @namespace = type.ContainingNamespace?.ToDisplayString() ?? string.Empty;
-        return @namespace == "System" || @namespace.StartsWith("System.", StringComparison.Ordinal);
+        INamespaceSymbol? outermost = type.ContainingNamespace;
+        while (outermost is { ContainingNamespace.IsGlobalNamespace: false })
+        {
+            outermost = outermost.ContainingNamespace;
+        }
+
+        return outermost is { IsGlobalNamespace: false, Name: nameof(System) };
     }
 
     public static IEnumerable<IPropertySymbol> SettableProperties(ITypeSymbol type)

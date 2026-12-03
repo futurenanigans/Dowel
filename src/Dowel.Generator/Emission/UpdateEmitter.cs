@@ -30,7 +30,7 @@ internal static class UpdateEmitter
             writer.Line($"throw new {GlobalNames.DbUpdateConcurrencyException}(\"The {model.ContractName} changed since it was read.\");");
             writer.Close();
             writer.Line();
-            writer.Line("return true;");
+            writer.Line(ActionFragments.ReturnFound);
             if (set.Length == 0)
             {
                 return;
@@ -46,7 +46,7 @@ internal static class UpdateEmitter
             EmitValue(writer, value);
         }
 
-        writer.Line("return true;");
+        writer.Line(ActionFragments.ReturnFound);
     }
 
     private static void EmitValue(CodeWriter writer, WrittenValue value)

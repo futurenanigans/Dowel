@@ -3,6 +3,8 @@
 | Interface | What the generated method does |
 |---|---|
 | `IGetById<TContract, TKey>` | `GetAsync` reads one row by primary key, or returns `null` |
+| `IGetByIds<TContract, TKey>` | `GetAsync` reads the rows that have one of several primary keys, in key order |
+| `IGetByAlternateKey<TContract, TKey>` | `GetAsync` reads the row that carries a key from another system, or returns `null` |
 | `IExistsById<TContract, TKey>` | `ExistsAsync` says whether a row has the primary key, without reading it |
 | `IGetPage<TContract>` | `ListAsync` reads one page in primary key order, with the total count |
 
@@ -14,10 +16,12 @@ Pages chosen by a filter are under [filtered pages and counts](filters.md).
 [GeneratedRepository(typeof(OrderEntity))]
 internal sealed partial class OrderRepository(ShopContext context) :
     IGetById<Order, int>,
+    IGetByIds<Order, int>,
     IExistsById<Order, int>,
     IGetPage<Order>;
 
 Order? order = await orders.GetAsync(42, cancellationToken);
+IReadOnlyList<Order> several = await orders.GetAsync([7, 19, 1999], cancellationToken);
 bool exists = await orders.ExistsAsync(42, cancellationToken);
 PagedResult<Order> page = await orders.ListAsync(page: 2, pageSize: 20, cancellationToken);
 ```
@@ -25,6 +29,8 @@ PagedResult<Order> page = await orders.ListAsync(page: 2, pageSize: 20, cancella
 Here `orders` is the repository through the interface of each call. A class can list the actions itself or through one interface of your own that inherits them, and the generated code is the same.
 
 `PagedResult<T>` holds the rows, the page number, the page size and the total count. It also gives `TotalPages`, `HasPreviousPage`, `HasNextPage`, and `FirstItem` and `LastItem`, the 1-based numbers of the first and last row on the page among all rows (0 on an empty page), so a caller can show `21-40 of 133`.
+
+`IGetByIds` returns the rows in primary key order, whatever order the keys are listed in. A key with no row is left out, a key listed twice returns its row once, and an empty list returns no row. Every key is sent to the database as one parameter list, so the caller bounds how many it passes. A `null` list throws `ArgumentNullException`.
 
 A page throws `ArgumentOutOfRangeException` before querying when the page or the page size is below 1, or when the rows before the page number more than `int.MaxValue`.
 
@@ -39,6 +45,20 @@ A key configured in `OnModelCreating` is not visible to a generator, so name it 
 ```
 
 A composite primary key is not supported. An action that needs the key is then error `DWL001`, and its method is written by hand.
+
+## Look up by a key from another system
+
+`IGetByAlternateKey` reads the row whose `[AlternateKey]` property holds the key, the property the [sync actions](writes.md#sync-rows-from-another-system) write by:
+
+```csharp
+[AlternateKey(nameof(OrderEntity.ExternalId))]
+[GeneratedRepository(typeof(OrderEntity))]
+internal sealed partial class OrderRepository(ShopContext context) : IGetByAlternateKey<Order, string>;
+
+Order? order = await orders.GetAsync("crm-8050", cancellationToken);
+```
+
+The key is compared the way the sync actions compare it, so a string key is matched by the column's collation. The read queries the stored rows: a row an upsert has staged is not returned until the context has saved it. A repository without `[AlternateKey]` is error `DWL001`.
 
 ## Project into a contract
 

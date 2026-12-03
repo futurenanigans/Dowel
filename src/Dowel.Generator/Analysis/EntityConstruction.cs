@@ -28,18 +28,18 @@ internal static class EntityConstruction
 
     public static string WhyNotSet(RepositoryScope scope, ITypeSymbol values, string member)
     {
-        return $"an insert of '{values.Name}' does not set required member '{scope.Entity.Name}.{member}'; write it from '{values.Name}', or {Remedy}";
+        return $"an insert of '{Symbols.Named(values)}' does not set required member '{Symbols.Named(scope.Entity)}.{member}'; write it from '{Symbols.Named(values)}', or {Remedy}";
     }
 
     public static string? WhyNotConstructible(RepositoryScope scope)
     {
         if (scope.Entity.IsAbstract)
         {
-            return $"'{scope.Entity.Name}' is abstract, and an insert constructs it; {Remedy}";
+            return $"'{Symbols.Named(scope.Entity)}' is abstract, and an insert constructs it; {Remedy}";
         }
 
         return Constructor(scope) is null
-            ? $"'{scope.Entity.Name}' has no parameterless constructor '{scope.Repository.Name}' can call, and an insert constructs it with one; {Remedy}"
+            ? $"'{Symbols.Named(scope.Entity)}' has no parameterless constructor '{Symbols.Named(scope.Repository)}' can call, and an insert constructs it with one; {Remedy}"
             : null;
     }
 

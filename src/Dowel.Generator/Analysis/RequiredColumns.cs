@@ -25,7 +25,7 @@ internal static class RequiredColumns
         {
             foreach (IPropertySymbol column in required.Where(column => !insert.Sets(column.Name, keys)))
             {
-                scope.Diagnostics.Add(insert.Values, Diagnostics.RequiredColumnNotWritten, insert.Values.Name, column.Name);
+                scope.Diagnostics.Add(insert.Values, Diagnostics.RequiredColumnNotWritten, Symbols.Named(insert.Values), column.Name);
             }
         }
     }
@@ -49,9 +49,9 @@ internal static class RequiredColumns
                     attribute,
                     Diagnostics.MappingTargetNotFound,
                     KnownTypes.NotWrittenName,
-                    scope.Repository.Name,
+                    Symbols.Named(scope.Repository),
                     name,
-                    $"is not a property of '{scope.Entity.Name}'");
+                    $"is not a property of '{Symbols.Named(scope.Entity)}'");
             }
         }
 

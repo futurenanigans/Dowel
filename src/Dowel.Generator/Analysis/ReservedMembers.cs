@@ -17,7 +17,7 @@ internal static class ReservedMembers
         {
             if (!IsShapeQueryImplementation(member))
             {
-                scope.Diagnostics.Add(member, Diagnostics.ReservedMemberName, scope.Repository.Name, member.Name);
+                scope.Diagnostics.Add(member, Diagnostics.ReservedMemberName, Symbols.Named(scope.Repository), member.Name);
             }
         }
     }

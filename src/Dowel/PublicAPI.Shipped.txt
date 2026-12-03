@@ -113,3 +113,7 @@ Dowel.SetOnSaveAttribute
 Dowel.SetOnSaveAttribute.Properties.get -> System.Collections.Generic.IReadOnlyList<string!>!
 Dowel.SetOnSaveAttribute.SetOnSaveAttribute(System.Type! type, params string![]! properties) -> void
 Dowel.SetOnSaveAttribute.Type.get -> System.Type!
+Dowel.IGetByAlternateKey<TContract, TKey>
+Dowel.IGetByAlternateKey<TContract, TKey>.GetAsync(TKey key, System.Threading.CancellationToken cancellationToken) -> System.Threading.Tasks.Task<TContract?>!
+Dowel.IGetByIds<TContract, TKey>
+Dowel.IGetByIds<TContract, TKey>.GetAsync(System.Collections.Generic.IReadOnlyCollection<TKey>! ids, System.Threading.CancellationToken cancellationToken) -> System.Threading.Tasks.Task<System.Collections.Generic.IReadOnlyList<TContract>!>!

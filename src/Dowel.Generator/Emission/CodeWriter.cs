@@ -4,6 +4,8 @@ namespace Dowel.Generator.Emission;
 
 internal sealed class CodeWriter
 {
+    public const string ListSeparator = ", ";
+
     private const int IndentWidth = 4;
 
     private readonly StringBuilder _builder = new();

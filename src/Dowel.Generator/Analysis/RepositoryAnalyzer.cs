@@ -21,7 +21,7 @@ internal static class RepositoryAnalyzer
         string? invalid = RepositoryDeclarations.WhyInvalid(repository, declaration, declared);
         if (invalid is not null || declared is not { Entity: { } entity, ContextName: { } contextName, Contracts: [INamedTypeSymbol contract] })
         {
-            diagnostics.Add(Diagnostics.CannotGenerate, repository.Name, invalid ?? string.Empty);
+            diagnostics.Add(Diagnostics.CannotGenerate, Symbols.Named(repository), invalid ?? string.Empty);
             return new RepositoryAnalysis(RepositoryModels.Empty(repository), diagnostics.ToArray());
         }
 

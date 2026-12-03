@@ -2,6 +2,14 @@
 
 Versions follow [Semantic Versioning](https://semver.org). Before 1.0.0 a minor version may change the public API.
 
+## 0.2.0
+
+- `IGetByIds` reads the rows that have one of several primary keys, in key order.
+- `IGetByAlternateKey` reads the row that carries the `[AlternateKey]`.
+- `VerifyModel` reports a column an update or an upsert writes that the model saves only with the insert (`SetAfterSaveBehavior` of `Throw` or `Ignore`).
+- The writes page shows a unit of work inside a retrying execution strategy.
+- Diagnostics and `VerifyModel` messages name a generic type with its type arguments and a nested type with its containing type, such as `Drafts.Labelled<string>`.
+
 ## 0.1.0
 
 First release.

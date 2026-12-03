@@ -1,4 +1,5 @@
 using Microsoft.EntityFrameworkCore;
+using Microsoft.EntityFrameworkCore.Metadata;
 using Xunit;
 
 [assembly: Dowel.SetOnSave(typeof(Dowel.Tests.IStamped))]
@@ -65,6 +66,18 @@ public class GeneratedModelTests : IDisposable
         InvalidOperationException refused = Assert.Throws<InvalidOperationException>(() => BadgeRepository.VerifyModel(context.Model));
 
         Assert.Contains("The primary key is not 'Id' alone", refused.Message, StringComparison.Ordinal);
+    }
+
+    [Fact]
+    public void ColumnTheModelSavesOnlyWithTheInsertIsRefusedForEachActionThatWritesItLater()
+    {
+        using FrozenBadgeContext context = new(_database.Builder<FrozenBadgeContext>().Options);
+
+        InvalidOperationException refused = Assert.Throws<InvalidOperationException>(() => BadgeRepository.VerifyModel(context.Model));
+
+        Assert.Contains("An update of 'BadgeValues' writes column 'Label'", refused.Message, StringComparison.Ordinal);
+        Assert.Contains("An upsert of 'BadgeValues' writes column 'Label'", refused.Message, StringComparison.Ordinal);
+        Assert.DoesNotContain("'Hidden'", refused.Message, StringComparison.Ordinal);
     }
 
     [Fact]
@@ -185,6 +198,19 @@ internal sealed class RekeyedBadgeContext(DbContextOptions<RekeyedBadgeContext> 
             badge.HasKey(entity => new { entity.Id, entity.Label });
             badge.Property(entity => entity.Stamp).IsConcurrencyToken();
             badge.HasIndex(entity => entity.ExternalId).IsUnique();
+        });
+    }
+}
+
+internal sealed class FrozenBadgeContext(DbContextOptions<FrozenBadgeContext> options) : DbContext(options)
+{
+    protected override void OnModelCreating(ModelBuilder modelBuilder)
+    {
+        modelBuilder.Entity<Badge>(badge =>
+        {
+            badge.Property(entity => entity.Stamp).IsConcurrencyToken();
+            badge.HasIndex(entity => entity.ExternalId).IsUnique();
+            badge.Property(entity => entity.Label).Metadata.SetAfterSaveBehavior(PropertySaveBehavior.Throw);
         });
     }
 }

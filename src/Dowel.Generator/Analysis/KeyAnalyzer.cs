@@ -30,7 +30,7 @@ internal static class KeyAnalyzer
         IPropertySymbol? alternateKey = properties.FirstOrDefault(property => property.Name == alternateName);
         if (alternate is not null && alternateName is not null && alternateKey is null)
         {
-            diagnostics.Add(alternate, Diagnostics.MappingTargetNotFound, KnownTypes.AlternateKeyName, repository.Name, alternateName, $"is not a property of '{entity.Name}'");
+            diagnostics.Add(alternate, Diagnostics.MappingTargetNotFound, KnownTypes.AlternateKeyName, Symbols.Named(repository), alternateName, $"is not a property of '{Symbols.Named(entity)}'");
         }
 
         IPropertySymbol? version = namedVersion.IsNamed ? namedVersion.Property : properties.FirstOrDefault(IsConcurrencyToken);
@@ -56,7 +56,7 @@ internal static class KeyAnalyzer
         IPropertySymbol? property = properties.FirstOrDefault(candidate => candidate.Name == name);
         if (name is not null && property is null)
         {
-            scope.Diagnostics.Add(attribute, Diagnostics.MappingTargetNotFound, KnownTypes.GeneratedRepositoryName, scope.Repository.Name, name, $"is not a property of '{scope.Entity.Name}'");
+            scope.Diagnostics.Add(attribute, Diagnostics.MappingTargetNotFound, KnownTypes.GeneratedRepositoryName, Symbols.Named(scope.Repository), name, $"is not a property of '{Symbols.Named(scope.Entity)}'");
         }
 
         return new NamedProperty(name is not null, property);

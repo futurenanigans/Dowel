@@ -27,6 +27,10 @@ internal static class GlobalNames
 
     public const string List = "global::System.Collections.Generic.List";
 
+    public const string IReadOnlyList = "global::System.Collections.Generic.IReadOnlyList";
+
+    public const string IReadOnlyCollection = "global::System.Collections.Generic.IReadOnlyCollection";
+
     public const string InvalidOperationException = "global::System.InvalidOperationException";
 
     public const string ArgumentException = "global::System.ArgumentException";
